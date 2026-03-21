@@ -1,0 +1,25 @@
+version: '3.9'
+
+services:
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    image: devops-showcase:latest
+    container_name: devops-showcase-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - CONTAINERIZED=true
+      - PORT=3000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    labels:
+      - "project=devops-showcase"
+      - "maintainer=your-github-username"
