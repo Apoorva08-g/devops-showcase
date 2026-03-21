@@ -1,12 +1,10 @@
-version: '3.9'
-
 services:
   app:
     build:
       context: ./app
       dockerfile: Dockerfile
-    image: devops-showcase:latest
-    container_name: devops-showcase-app
+    image: todo-app:latest
+    container_name: todo-app
     ports:
       - "3000:3000"
     environment:
@@ -20,6 +18,3 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
-    labels:
-      - "project=devops-showcase"
-      - "maintainer=your-github-username"

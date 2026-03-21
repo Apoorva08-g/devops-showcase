@@ -1,7 +1,7 @@
 {
-  "name": "devops-showcase",
+  "name": "todo-app",
   "version": "1.0.0",
-  "description": "A DevOps showcase app demonstrating Docker, CI/CD with GitHub Actions",
+  "description": "A Todo app showcasing Docker and GitHub Actions CI/CD",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -9,7 +9,8 @@
     "test": "jest --forceExit"
   },
   "dependencies": {
-    "express": "^4.18.2"
+    "express": "^4.18.2",
+    "uuid": "^9.0.0"
   },
   "devDependencies": {
     "jest": "^29.7.0",
