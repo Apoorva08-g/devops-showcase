@@ -1,6 +1,6 @@
-# 🐳 DevOps Showcase
+# ✅ Todo App
 
-> A student project demonstrating Docker containerization and GitHub Actions CI/CD with a live Node.js/Express dashboard.
+> A full-stack Todo application containerized with Docker and deployed via GitHub Actions CI/CD pipeline.
 
 ![Node.js](https://img.shields.io/badge/Node.js-20-green?logo=node.js)
 ![Docker](https://img.shields.io/badge/Docker-ready-blue?logo=docker)
@@ -8,41 +8,49 @@
 
 ---
 
+## 🚀 What this app does
+
+A simple but fully functional Todo app where you can:
+- ➕ Add new tasks
+- ✅ Mark tasks as completed
+- 🗑️ Delete tasks
+- 🔍 Filter by All / Active / Completed
+
+Built with **Node.js + Express** on the backend, plain **HTML/CSS/JS** on the frontend, and wired up with a full **DevOps pipeline**.
+
+---
+
 ## 📁 Project Structure
 
 ```
-devops-showcase/
-├── app/
-│   ├── server.js             # Express app with /api/health & /api/info
-│   ├── package.json
-│   ├── Dockerfile            # Multi-stage Docker build
-│   ├── .dockerignore
-│   └── public/
-│       └── index.html        # Live dashboard UI
-│   └── __tests__/
-│       └── server.test.js    # Jest + Supertest API tests
-├── docker-compose.yml        # Local orchestration
+todo-app/
+├── docker-compose.yml
+├── .gitignore
+└── app/
+    ├── server.js               # Express API (CRUD endpoints)
+    ├── package.json
+    ├── Dockerfile              # Multi-stage Docker build
+    ├── .dockerignore
+    ├── public/
+    │   └── index.html          # Todo UI
+    └── __tests__/
+        └── server.test.js      # Jest + Supertest (7 tests)
 └── .github/
     └── workflows/
-        └── ci-cd.yml         # GitHub Actions pipeline
+        └── ci-cd.yml           # GitHub Actions pipeline
 ```
 
 ---
 
-## 🚀 Running Locally
+## 🏃 Running Locally
 
-### Option 1 — Docker Compose (recommended)
-
+### With Docker (recommended)
 ```bash
-# Build and start the container
 docker compose up --build
-
-# Visit the app
-open http://localhost:3000
 ```
+Visit **http://localhost:3000**
 
-### Option 2 — Plain Node.js (no Docker)
-
+### Without Docker
 ```bash
 cd app
 npm install
@@ -60,57 +68,13 @@ npm test
 ```
 
 Tests cover:
-- `GET /api/health` — returns `{ status: "ok" }`
-- `GET /api/info` — returns system metadata (hostname, memory, uptime, etc.)
-
----
-
-## 🐳 Docker — Key Concepts Demonstrated
-
-| Concept | Where |
-|---|---|
-| Multi-stage build | `Dockerfile` — `deps` stage caches `node_modules`, `runtime` stage is lean |
-| Non-root user | `USER appuser` in Dockerfile — security best practice |
-| Health check | `HEALTHCHECK` in Dockerfile + `docker-compose.yml` |
-| Environment variables | `NODE_ENV`, `PORT`, `CONTAINERIZED` injected at runtime |
-| Layer caching | `COPY package*.json` before `COPY . .` for faster rebuilds |
-| .dockerignore | Excludes `node_modules`, tests, `.env` from image context |
-
----
-
-## ⚙️ CI/CD Pipeline — GitHub Actions
-
-The pipeline at `.github/workflows/ci-cd.yml` has **two jobs**:
-
-```
-Push to main
-    │
-    ▼
-┌─────────┐     fails     ┌──────────────────────────┐
-│  test   │ ────────────▶ │  Pipeline stops. No build │
-└────┬────┘               └──────────────────────────┘
-     │ passes
-     ▼
-┌──────────────────┐
-│  build & push    │  ← only on main branch
-│  (Docker Hub)    │
-└──────────────────┘
-```
-
-### Setting up Docker Hub secrets
-
-In your GitHub repo → **Settings → Secrets → Actions**, add:
-
-| Secret name | Value |
-|---|---|
-| `DOCKERHUB_USERNAME` | Your Docker Hub username |
-| `DOCKERHUB_TOKEN` | Docker Hub access token (not password) |
-
-### Image tags
-
-Every successful push to `main` produces two tags:
-- `latest` — always points to the newest build
-- `sha-<git-sha>` — immutable, traceable to exact commit
+- `GET /api/health` — health check
+- `GET /api/todos` — fetch all todos
+- `POST /api/todos` — create a todo
+- `POST /api/todos` — reject empty text (400)
+- `PATCH /api/todos/:id` — toggle completed
+- `DELETE /api/todos/:id` — delete a todo
+- `DELETE /api/todos/:id` — 404 for unknown id
 
 ---
 
@@ -118,25 +82,49 @@ Every successful push to `main` produces two tags:
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/health` | Liveness check — returns `{ status: "ok", uptime }` |
-| GET | `/api/info` | System info — hostname, platform, Node version, memory |
+| GET | `/api/health` | Health check |
+| GET | `/api/todos` | Get all todos |
+| POST | `/api/todos` | Create a new todo |
+| PATCH | `/api/todos/:id` | Toggle completed |
+| DELETE | `/api/todos/:id` | Delete a todo |
+
+---
+
+## ⚙️ CI/CD Pipeline
+
+Every push to `main` triggers:
+
+```
+Push to GitHub
+      ↓
+🧪 Install & Test (Jest)
+      ↓
+🐳 Build Docker Image
+      ↓
+🚀 Push to Docker Hub
+```
+
+### Required GitHub Secrets
+| Secret | Value |
+|---|---|
+| `DOCKERHUB_USERNAME` | Your Docker Hub username |
+| `DOCKERHUB_TOKEN` | Your Docker Hub access token |
 
 ---
 
 ## 🔑 DevOps Concepts Covered
 
-- ✅ **Containerization** — Dockerfile with multi-stage build
-- ✅ **Image optimization** — `.dockerignore`, non-root user, layer caching
-- ✅ **Health checks** — container self-reports readiness
-- ✅ **Environment config** — 12-factor app style, no hardcoded values
-- ✅ **Automated testing** — Jest + Supertest in CI
-- ✅ **CI/CD pipeline** — test → build → push with GitHub Actions
-- ✅ **Artifact management** — Docker images tagged with Git SHA
-- ✅ **Secret management** — credentials in GitHub Secrets, never in code
+- ✅ Containerization with Docker
+- ✅ Multi-stage Docker build
+- ✅ Non-root user for security
+- ✅ Health checks
+- ✅ Automated testing in CI
+- ✅ CI/CD with GitHub Actions
+- ✅ Docker image push to Docker Hub
+- ✅ Secret management with GitHub Secrets
 
 ---
 
 ## 👤 Author
 
 Built as part of a DevOps fundamentals course.
-Feel free to fork and extend — add Kubernetes manifests, Terraform, monitoring with Prometheus, etc!
